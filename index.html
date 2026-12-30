@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <meta name="description" content="Compare your resume with a job description and get clear, practical ways to improve your application.">
+    <title>Resume Studio — SONY Resume Optimizer</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17212b;
+        --muted: #74808a;
+        --line: #e7eaed;
+        --surface: #fff;
+        --canvas: #f5f6f8;
+        --accent: #286b55;
+        --accent-dark: #1c503f;
+        --accent-pale: #eaf3ef;
+        --amber: #e5a84b;
+        --shadow: 0 16px 42px rgb(23 33 43 / 5%);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+      button, textarea { font: inherit; }
+      button { cursor: pointer; }
+      .shell { max-width: 1240px; margin: 0 auto; padding: 0 34px 48px; }
+      .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
+      .brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: var(--accent); color: white; font-size: 13px; letter-spacing: -.08em; }
+      .top-meta { display: flex; gap: 9px; align-items: center; color: var(--muted); font-size: 12px; }
+      .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: #5da681; }
+      .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; padding: 39px 0 27px; }
+      .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(29px, 4vw, 39px); line-height: 1.12; letter-spacing: -.055em; font-weight: 710; }
+      .hero-copy { margin: 11px 0 0; max-width: 580px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+      .demo-button, .quiet-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; background: white; color: #394650; font-size: 12px; font-weight: 650; transition: .18s ease; }
+      .demo-button:hover, .quiet-button:hover { border-color: #b7c8c0; background: #fafcfb; }
+      .main-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr); gap: 18px; align-items: start; }
+      .left-column, .right-column { display: grid; gap: 18px; }
+      .card { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; }
+      .card-title { display: flex; gap: 10px; align-items: center; }
+      .step { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-pale); color: var(--accent); font-size: 11px; font-weight: 760; }
+      h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.015em; }
+      .card-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+      .text-count { color: #929ba3; font-size: 10px; white-space: nowrap; }
+      .input-wrap { padding: 0 20px 20px; }
+      textarea { display: block; width: 100%; min-height: 205px; resize: vertical; border: 1px solid #e8ebee; border-radius: 9px; outline: 0; padding: 13px 14px; background: #fbfcfc; color: #2a3540; font-size: 12px; line-height: 1.7; transition: border-color .16s, box-shadow .16s; }
+      textarea:focus { border-color: #85ab98; box-shadow: 0 0 0 3px rgb(40 107 85 / 9%); background: white; }
+      textarea::placeholder { color: #a0a9b0; }
+      .resume-textarea { min-height: 264px; }
+      .head-tools { display: flex; align-items: center; gap: 10px; }
+      .head-tools .quiet-button { padding: 7px 9px; font-size: 10px; white-space: nowrap; }
+      .editor-panel { margin: 0 20px 17px; padding: 15px; border: 1px solid #e7eeea; border-radius: 10px; background: #f9fbfa; }
+      .editor-intro { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+      .editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .editor-field { display: grid; gap: 5px; color: #52606a; font-size: 10px; font-weight: 650; }
+      .editor-field.wide { grid-column: 1 / -1; }
+      .editor-field input, .editor-field textarea { width: 100%; min-width: 0; border: 1px solid #e5e9e7; border-radius: 7px; outline: 0; padding: 9px 10px; background: #fff; color: #2a3540; font: inherit; font-size: 11px; font-weight: 400; }
+      .editor-field input:focus, .editor-field textarea:focus { border-color: #85ab98; box-shadow: 0 0 0 3px rgb(40 107 85 / 9%); }
+      .editor-field textarea { min-height: 90px; resize: vertical; line-height: 1.55; }
+      .editor-field .summary-input { min-height: 75px; }
+      .editor-actions { display: flex; align-items: center; gap: 9px; margin-top: 12px; }
+      .editor-actions .primary-button { min-height: 35px; padding: 0 11px; font-size: 10px; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 20px 19px; }
+      .primary-button { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 9px; padding: 0 16px; background: var(--accent); color: white; font-size: 12px; font-weight: 700; transition: background .18s, transform .18s; }
+      .primary-button:hover { background: var(--accent-dark); transform: translateY(-1px); }
+      .primary-button:focus-visible, .quiet-button:focus-visible, .demo-button:focus-visible { outline: 3px solid rgb(40 107 85 / 30%); outline-offset: 2px; }
+      .microcopy { color: var(--muted); font-size: 10px; }
+      .results-card { min-height: 300px; }
+      .results-head { padding-bottom: 17px; border-bottom: 1px solid #edf0f1; }
+      .results-body { padding: 19px 20px 20px; }
+      .empty-state { min-height: 219px; display: grid; place-items: center; align-content: center; text-align: center; }
+      .empty-icon { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 13px; border: 1px solid #e9eeeb; border-radius: 15px; background: #f8faf9; color: var(--accent); }
+      .empty-state h3 { margin: 0; font-size: 13px; }
+      .empty-state p { max-width: 245px; margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .score-row { display: flex; align-items: center; gap: 17px; padding-bottom: 17px; }
+      .score-ring { --score: 0deg; width: 78px; height: 78px; flex: 0 0 78px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--accent) var(--score), #eaf0ed 0); position: relative; }
+      .score-ring::before { position: absolute; inset: 6px; border-radius: 50%; background: white; content: ""; }
+      .score-value { position: relative; font-size: 20px; font-weight: 760; letter-spacing: -.05em; }
+      .score-value small { font-size: 10px; font-weight: 600; letter-spacing: 0; }
+      .score-label { margin: 0; font-size: 13px; font-weight: 700; }
+      .score-detail { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+      .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 19px; }
+      .metric { padding: 11px 12px; border: 1px solid #edf0f1; border-radius: 9px; }
+      .metric-label { color: var(--muted); font-size: 10px; }
+      .metric-value { margin-top: 5px; font-size: 16px; font-weight: 730; letter-spacing: -.035em; }
+      .section-label { display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px; font-size: 11px; font-weight: 700; }
+      .keyword-list { display: flex; flex-wrap: wrap; gap: 6px; }
+      .keyword { padding: 5px 8px; border: 1px solid #dfece5; border-radius: 20px; background: #f4f9f6; color: #356c52; font-size: 10px; }
+      .keyword.missing { border-color: #f1e7d6; background: #fcf8f0; color: #9a7137; }
+      .recommendations { display: grid; gap: 8px; }
+      .recommendation { display: flex; gap: 9px; padding: 10px; border: 1px solid #edf0f1; border-radius: 9px; color: #45515b; font-size: 10px; line-height: 1.55; }
+      .rec-mark { flex: 0 0 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-pale); color: var(--accent); font-size: 10px; font-weight: 800; }
+      .results-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 17px; }
+      .results-footer .quiet-button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+      .notice { margin: 15px 0 0; color: #929ba3; font-size: 9px; line-height: 1.5; }
+      .toast { position: fixed; left: 50%; bottom: 24px; z-index: 3; transform: translate(-50%, 12px); padding: 11px 15px; border-radius: 9px; background: #1f3029; color: white; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s ease; box-shadow: 0 8px 26px rgb(0 0 0 / 16%); }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      @media (max-width: 850px) {
+        .shell { padding: 0 22px 36px; }
+        .main-grid { grid-template-columns: 1fr; }
+        .right-column { grid-row: 1; }
+        .results-card { min-height: 0; }
+        .empty-state { min-height: 185px; }
+      }
+      @media (max-width: 540px) {
+        .shell { padding: 0 15px 28px; }
+        .topbar { height: 66px; }
+        .top-meta { font-size: 10px; }
+        .hero { display: block; padding: 29px 0 22px; }
+        .demo-button { margin-top: 17px; }
+        .card-head { padding-right: 15px; padding-left: 15px; }
+        .input-wrap { padding-right: 15px; padding-left: 15px; }
+        .editor-panel { margin-right: 15px; margin-left: 15px; padding: 12px; }
+        .head-tools { gap: 6px; }
+        .head-tools .text-count { display: none; }
+      }
+      @media (max-width: 390px) {
+        .editor-grid { grid-template-columns: 1fr; }
+        .editor-field.wide { grid-column: auto; }
+        .head-tools .quiet-button { padding: 7px; }
+        .card-head { gap: 6px; }
+        .card-title { gap: 7px; }
+        .actions { padding-right: 15px; padding-left: 15px; }
+        .results-body { padding-right: 15px; padding-left: 15px; }
+        .resume-textarea { min-height: 225px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Resume Studio home">
+          <span class="brand-mark" aria-hidden="true">rs</span>
+          <span>Resume Studio</span>
+        </a>
+        <div class="top-meta"><span class="privacy-dot" aria-hidden="true"></span><span>Your content stays in this browser</span></div>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">A more intentional application</p>
+          <h1 id="page-title">Make your experience<br>match the opportunity.</h1>
+          <p class="hero-copy">Compare your resume with a job description. Find the strengths to spotlight and the gaps to address — without losing your voice.</p>
+        </div>
+        <button class="demo-button" id="sample-button" type="button" aria-label="Load example resume and job description">
+          <span aria-hidden="true">✦</span> Try with sample content
+        </button>
+      </section>
+
+      <div class="main-grid">
+        <section class="left-column" aria-label="Resume and job description inputs">
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="step" aria-hidden="true">01</span>
+                <div><h2>Job description</h2><p class="card-subtitle">Paste the role you’re applying for</p></div>
+              </div>
+              <span class="text-count" id="job-count">0 characters</span>
+            </div>
+            <div class="input-wrap">
+              <label class="sr-only" for="job-description">Job description</label>
+              <textarea id="job-description" placeholder="Paste the job description here — responsibilities, qualifications, and skills…"></textarea>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="step" aria-hidden="true">02</span>
+                <div><h2>Your resume</h2><p class="card-subtitle">Paste your resume text to compare</p></div>
+              </div>
+              <div class="head-tools">
+                <span class="text-count" id="resume-count">0 characters</span>
+                <button class="quiet-button" id="toggle-editor" type="button" aria-expanded="false" aria-controls="details-editor">Edit sample CV</button>
+              </div>
+            </div>
+            <section class="editor-panel" id="details-editor" aria-label="Edit sample CV details" hidden>
+              <p class="editor-intro">Replace the example information with yours, then apply it to the resume text below. You can edit that text directly too.</p>
+              <div class="editor-grid">
+                <label class="editor-field">Name
+                  <input id="profile-name" type="text" autocomplete="name" required>
+                </label>
+                <label class="editor-field">Professional headline
+                  <input id="profile-headline" type="text" autocomplete="organization-title">
+                </label>
+                <label class="editor-field">Email
+                  <input id="profile-email" type="email" autocomplete="email">
+                </label>
+                <label class="editor-field">Phone, location, or LinkedIn
+                  <input id="profile-contact" type="text" autocomplete="off">
+                </label>
+                <label class="editor-field wide">Professional summary
+                  <textarea class="summary-input" id="profile-summary"></textarea>
+                </label>
+                <label class="editor-field wide">Experience
+                  <textarea id="profile-experience"></textarea>
+                </label>
+                <label class="editor-field wide">Skills
+                  <textarea id="profile-skills"></textarea>
+                </label>
+                <label class="editor-field wide">Education
+                  <textarea class="summary-input" id="profile-education"></textarea>
+                </label>
+              </div>
+              <div class="editor-actions">
+                <button class="primary-button" id="apply-profile" type="button">Apply details to resume</button>
+                <span class="microcopy">This replaces the resume text below.</span>
+              </div>
+            </section>
+            <div class="input-wrap">
+              <label class="sr-only" for="resume">Your resume</label>
+              <textarea class="resume-textarea" id="resume" placeholder="Paste your resume text here — experience, skills, achievements, and education…"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary-button" id="analyze-button" type="button">
+                <span>Analyze my match</span><span aria-hidden="true">→</span>
+              </button>
+              <span class="microcopy">Free analysis · No account needed</span>
+            </div>
+          </article>
+        </section>
+
+        <aside class="right-column" aria-label="Analysis results">
+          <article class="card results-card" aria-live="polite">
+            <div class="card-head results-head">
+              <div class="card-title">
+                <span class="step" aria-hidden="true">03</span>
+                <div><h2>Your match report</h2><p class="card-subtitle">A starting point for a stronger application</p></div>
+              </div>
+            </div>
+            <div class="results-body" id="results">
+              <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">
+                  <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M4 19.5V5.8a1.8 1.8 0 0 1 1.8-1.8h12.4A1.8 1.8 0 0 1 20 5.8v12.4a1.8 1.8 0 0 1-1.8 1.8H6.3M8 8h8M8 12h5m-9 7 2-2 2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <h3>Your next opportunity, made clearer.</h3>
+                <p>Add your resume and a job description to see relevant skills, potential gaps, and ways to strengthen your story.</p>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      const sampleProfile = {
+        name: "JORDAN LEE",
+        headline: "Product Marketing Manager",
+        email: "jordan.lee@email.com",
+        contact: "linkedin.com/in/jordanlee",
+        summary: "Product marketer with 5 years of experience bringing B2B SaaS products to market. Turns customer insight into clear positioning, effective launches, and measurable pipeline growth. Collaborative partner to product, sales, and customer success teams.",
+        experience: `Senior Product Marketing Manager — Northstar Software | 2022–Present
+• Led go-to-market strategy for 3 product launches, driving 28% growth in qualified pipeline.
+• Developed product positioning, messaging, and sales enablement used by a 40-person sales team.
+• Partnered with product and customer success to build customer research into roadmap planning.
+• Built competitive intelligence program and quarterly market insights for executive leadership.
+
+Product Marketing Manager — Brightpath | 2020–2022
+• Created demand generation campaigns that increased demo requests by 32%.
+• Analyzed campaign performance and customer feedback to improve messaging and conversion.
+• Wrote case studies, launch materials, and product content across web and email.`,
+        skills: "Go-to-market strategy, product positioning, customer research, competitive analysis, sales enablement, demand generation, campaign analytics, HubSpot, Salesforce",
+        education: "B.A. Communications — University of Washington"
+      };
+
+      function buildResume(profile) {
+        const heading = [profile.name.trim(), profile.headline.trim()].filter(Boolean).join("\n");
+        const contact = [profile.email.trim(), profile.contact.trim()].filter(Boolean).join(" | ");
+        const section = (title, content) => content.trim() ? `${title}\n${content.trim()}` : "";
+        return [
+          [heading, contact].filter(Boolean).join("\n"),
+          section("SUMMARY", profile.summary),
+          section("EXPERIENCE", profile.experience),
+          section("SKILLS", profile.skills),
+          section("EDUCATION", profile.education)
+        ].filter(Boolean).join("\n\n");
+      }
+
+      const sampleResume = buildResume(sampleProfile);
+
+      const sampleJob = `Product Marketing Manager
+
+We are looking for a Product Marketing Manager to shape how customers understand and adopt our B2B SaaS platform.
+
+What you'll do:
+• Own go-to-market strategy and product launches from planning through measurement.
+• Develop differentiated positioning and messaging based on customer insights and market research.
+• Partner with product, sales, and customer success teams to deliver sales enablement.
+• Lead competitive analysis and translate market trends into actionable recommendations.
+• Build integrated demand generation campaigns and measure results using campaign analytics.
+
+What you'll bring:
+• 4+ years of product marketing experience in B2B SaaS.
+• A track record of successful launches and pipeline impact.
+• Excellent writing, communication, and cross-functional collaboration skills.
+• Experience with HubSpot or Salesforce and data-informed decision making.
+• Ability to turn technical concepts into compelling customer stories.`;
+
+      const skills = [
+        { name: "Go-to-market strategy", terms: ["go-to-market", "gtm strategy", "go to market"] },
+        { name: "Product launches", terms: ["product launch", "product launches", "launch strategy"] },
+        { name: "Positioning & messaging", terms: ["positioning", "messaging"] },
+        { name: "Customer research", terms: ["customer research", "customer insight", "customer insights", "market research"] },
+        { name: "Sales enablement", terms: ["sales enablement", "enablement"] },
+        { name: "Competitive analysis", terms: ["competitive analysis", "competitive intelligence"] },
+        { name: "Demand generation", terms: ["demand generation", "demand gen"] },
+        { name: "Campaign analytics", terms: ["campaign analytics", "campaign performance", "analytics"] },
+        { name: "B2B SaaS", terms: ["b2b saas", "saas"] },
+        { name: "Cross-functional collaboration", terms: ["cross-functional", "cross functional", "collaboration"] },
+        { name: "HubSpot", terms: ["hubspot"] },
+        { name: "Salesforce", terms: ["salesforce"] },
+        { name: "Pipeline growth", terms: ["pipeline", "pipeline growth"] },
+        { name: "Customer stories", terms: ["customer stories", "case studies"] },
+        { name: "Product strategy", terms: ["product strategy", "roadmap"] }
+      ];
+
+      const jobField = document.getElementById("job-description");
+      const resumeField = document.getElementById("resume");
+      const results = document.getElementById("results");
+      const toast = document.getElementById("toast");
+      const profileFields = {
+        name: document.getElementById("profile-name"),
+        headline: document.getElementById("profile-headline"),
+        email: document.getElementById("profile-email"),
+        contact: document.getElementById("profile-contact"),
+        summary: document.getElementById("profile-summary"),
+        experience: document.getElementById("profile-experience"),
+        skills: document.getElementById("profile-skills"),
+        education: document.getElementById("profile-education")
+      };
+      let lastReport = null;
+      let toastTimer;
+
+      function setProfile(profile) {
+        Object.entries(profileFields).forEach(([key, field]) => {
+          field.value = profile[key];
+        });
+      }
+
+      setProfile(sampleProfile);
+
+      function updateCount(field, target) {
+        const count = field.value.length;
+        document.getElementById(target).textContent = `${count.toLocaleString()} character${count === 1 ? "" : "s"}`;
+      }
+
+      jobField.addEventListener("input", () => updateCount(jobField, "job-count"));
+      resumeField.addEventListener("input", () => updateCount(resumeField, "resume-count"));
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function analyze(jobText, resumeText) {
+        const normalizedJob = jobText.toLowerCase();
+        const normalizedResume = resumeText.toLowerCase();
+        const relevantSkills = skills.filter((skill) => skill.terms.some((term) => normalizedJob.includes(term)));
+        const matched = relevantSkills.filter((skill) => skill.terms.some((term) => normalizedResume.includes(term)));
+        const missing = relevantSkills.filter((skill) => !skill.terms.some((term) => normalizedResume.includes(term)));
+        const score = relevantSkills.length ? Math.round((matched.length / relevantSkills.length) * 100) : 0;
+        const words = resumeText.trim().split(/\s+/).filter(Boolean).length;
+        return { matched, missing, score, words, total: relevantSkills.length };
+      }
+
+      function renderReport(report) {
+        const scoreMessage = report.score >= 75
+          ? "Strong alignment"
+          : report.score >= 45
+            ? "Good foundations"
+            : "Room to strengthen";
+        const recommendations = [];
+        if (report.missing.length) {
+          recommendations.push(`If accurate, add specific examples of ${report.missing.slice(0, 3).map((skill) => skill.name.toLowerCase()).join(", ")} to your experience or skills.`);
+        }
+        if (report.words < 120) {
+          recommendations.push("Your resume text is quite brief. Add relevant responsibilities, outcomes, and metrics so the comparison has more context.");
+        } else if (report.words > 850) {
+          recommendations.push("Consider prioritizing the most relevant experience and trimming details that don’t support this role.");
+        }
+        if (!/(\d+%|\$\s?\d|increased|grew|reduced|improved|saved)/i.test(resumeField.value)) {
+          recommendations.push("Where you can, quantify the impact of your work with honest metrics — such as growth, time saved, or project scope.");
+        }
+        recommendations.push("Keep every claim accurate and in your own voice. Use the role’s language only where it genuinely describes your experience.");
+
+        const matchedHtml = report.matched.length
+          ? report.matched.map((skill) => `<span class="keyword">${escapeHtml(skill.name)}</span>`).join("")
+          : '<span class="microcopy">No matching skills found yet.</span>';
+        const missingHtml = report.missing.length
+          ? report.missing.slice(0, 8).map((skill) => `<span class="keyword missing">${escapeHtml(skill.name)}</span>`).join("")
+          : '<span class="microcopy">No gaps in the skills checked.</span>';
+        const recommendationHtml = recommendations.map((item) =>
+          `<div class="recommendation"><span class="rec-mark" aria-hidden="true">✓</span><span>${escapeHtml(item)}</span></div>`
+        ).join("");
+
+        results.innerHTML = `
+          <div class="score-row">
+            <div class="score-ring" style="--score:${report.score * 3.6}deg" role="img" aria-label="Match score ${report.score} percent">
+              <span class="score-value">${report.score}<small>%</small></span>
+            </div>
+            <div><p class="score-label">${scoreMessage}</p><p class="score-detail">Keyword overlap in ${report.matched.length} of ${report.total} role-related skills checked.</p></div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-label">Relevant skills found</div><div class="metric-value">${report.matched.length} <span class="microcopy">/ ${report.total}</span></div></div>
+            <div class="metric"><div class="metric-label">Resume length</div><div class="metric-value">${report.words} <span class="microcopy">words</span></div></div>
+          </div>
+          <div style="margin-bottom:16px"><p class="section-label">Skills showing up <span class="microcopy">${report.matched.length} found</span></p><div class="keyword-list">${matchedHtml}</div></div>
+          <div style="margin-bottom:17px"><p class="section-label">Worth a closer look <span class="microcopy">${report.missing.length} to review</span></p><div class="keyword-list">${missingHtml}</div></div>
+          <div><p class="section-label">Ways to strengthen your resume</p><div class="recommendations">${recommendationHtml}</div></div>
+          <div class="results-footer">
+            <button type="button" class="quiet-button" id="copy-report">Copy report</button>
+            <button type="button" class="quiet-button" id="clear-inputs">Start over</button>
+          </div>
+          <p class="notice">Demo analysis uses a small built-in keyword list. This score is not an ATS result or a measure of your qualifications. Missing terms are suggestions to review, not instructions to add skills you don’t have.</p>
+        `;
+
+        document.getElementById("copy-report").addEventListener("click", copyReport);
+        document.getElementById("clear-inputs").addEventListener("click", clearInputs);
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      async function copyReport() {
+        if (!lastReport) return;
+        const lines = [
+          `Resume match: ${lastReport.score}%`,
+          `Skills found: ${lastReport.matched.map((skill) => skill.name).join(", ") || "None yet"}`,
+          `Worth reviewing: ${lastReport.missing.map((skill) => skill.name).join(", ") || "No gaps in the skills checked"}`,
+          "",
+          "This is a demo keyword comparison, not an ATS result."
+        ];
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          showToast("Report copied to clipboard.");
+        } catch {
+          showToast("Couldn’t copy automatically. Your report is still here to review.");
+        }
+      }
+
+      function clearInputs() {
+        jobField.value = "";
+        resumeField.value = "";
+        lastReport = null;
+        updateCount(jobField, "job-count");
+        updateCount(resumeField, "resume-count");
+        results.innerHTML = `<div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3>Your next opportunity, made clearer.</h3>
+          <p>Add your resume and a job description to see relevant skills, potential gaps, and ways to strengthen your story.</p>
+        </div>`;
+        jobField.focus();
+      }
+
+      document.getElementById("sample-button").addEventListener("click", () => {
+        jobField.value = sampleJob;
+        setProfile(sampleProfile);
+        resumeField.value = sampleResume;
+        updateCount(jobField, "job-count");
+        updateCount(resumeField, "resume-count");
+        jobField.focus();
+        showToast("Sample content loaded. Select Analyze when you’re ready.");
+      });
+
+      const detailsEditor = document.getElementById("details-editor");
+      const editorToggle = document.getElementById("toggle-editor");
+      editorToggle.addEventListener("click", () => {
+        detailsEditor.hidden = !detailsEditor.hidden;
+        editorToggle.setAttribute("aria-expanded", String(!detailsEditor.hidden));
+        editorToggle.textContent = detailsEditor.hidden ? "Edit sample CV" : "Hide editor";
+        if (!detailsEditor.hidden) profileFields.name.focus();
+      });
+
+      document.getElementById("apply-profile").addEventListener("click", () => {
+        const profile = Object.fromEntries(
+          Object.entries(profileFields).map(([key, field]) => [key, field.value])
+        );
+        if (!profile.name.trim()) {
+          showToast("Add your name before applying these details.");
+          profileFields.name.focus();
+          return;
+        }
+        resumeField.value = buildResume(profile);
+        updateCount(resumeField, "resume-count");
+        resumeField.focus();
+        showToast("Your details have been added to the resume text.");
+      });
+
+      document.getElementById("analyze-button").addEventListener("click", () => {
+        if (!jobField.value.trim() || !resumeField.value.trim()) {
+          showToast("Add both a job description and resume to analyze.");
+          (!jobField.value.trim() ? jobField : resumeField).focus();
+          return;
+        }
+        lastReport = analyze(jobField.value, resumeField.value);
+        renderReport(lastReport);
+      });
+    </script>
+  </body>
+</html>
